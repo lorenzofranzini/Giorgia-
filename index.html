@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Pong Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      background: #111;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Paddle
+const paddleWidth = 10;
+const paddleHeight = 100;
+
+// Player
+let playerY = canvas.height / 2 - paddleHeight / 2;
+
+// Computer
+let computerY = canvas.height / 2 - paddleHeight / 2;
+
+// Ball
+let ballX = canvas.width / 2;
+let ballY = canvas.height / 2;
+let ballSpeedX = 5;
+let ballSpeedY = 4;
+
+// Score
+let playerScore = 0;
+let computerScore = 0;
+
+// Mouse control
+canvas.addEventListener("mousemove", function(evt) {
+  const rect = canvas.getBoundingClientRect();
+  playerY = evt.clientY - rect.top - paddleHeight / 2;
+});
+
+// Game loop
+function gameLoop() {
+  update();
+  draw();
+}
+
+setInterval(gameLoop, 1000 / 60);
+
+// Update logic
+function update() {
+  ballX += ballSpeedX;
+  ballY += ballSpeedY;
+
+  // Wall collision (top/bottom)
+  if (ballY < 0 || ballY > canvas.height) {
+    ballSpeedY = -ballSpeedY;
+  }
+
+  // Player collision
+  if (ballX < paddleWidth) {
+    if (ballY > playerY && ballY < playerY + paddleHeight) {
+      ballSpeedX = -ballSpeedX;
+    } else {
+      computerScore++;
+      resetBall();
+    }
+  }
+
+  // Computer collision
+  if (ballX > canvas.width - paddleWidth) {
+    if (ballY > computerY && ballY < computerY + paddleHeight) {
+      ballSpeedX = -ballSpeedX;
+    } else {
+      playerScore++;
+      resetBall();
+    }
+  }
+
+  // Simple AI
+  computerY += (ballY - (computerY + paddleHeight / 2)) * 0.05;
+}
+
+// Reset ball
+function resetBall() {
+  ballX = canvas.width / 2;
+  ballY = canvas.height / 2;
+  ballSpeedX = -ballSpeedX;
+}
+
+// Draw everything
+function draw() {
+  // Clear
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Middle line
+  ctx.fillStyle = "white";
+  for (let i = 0; i < canvas.height; i += 20) {
+    ctx.fillRect(canvas.width / 2 - 1, i, 2, 10);
+  }
+
+  // Player paddle
+  ctx.fillRect(0, playerY, paddleWidth, paddleHeight);
+
+  // Computer paddle
+  ctx.fillRect(canvas.width - paddleWidth, computerY, paddleWidth, paddleHeight);
+
+  // Ball
+  ctx.beginPath();
+  ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Score
+  ctx.font = "30px Arial";
+  ctx.fillText(playerScore, canvas.width / 4, 50);
+  ctx.fillText(computerScore, canvas.width * 3 / 4, 50);
+}
+</script>
+
+</body>
+</html>
